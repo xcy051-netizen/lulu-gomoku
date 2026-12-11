@@ -1,0 +1,6 @@
+node_modules/
+.pnpm-store/
+client/dist/
+server/dist/
+.env
+.DS_Store
