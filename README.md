@@ -76,7 +76,7 @@ https://你的游戏域名/?room=123456
 
 ### Netlify
 
-将 GitHub 仓库连接到 Netlify 后，Netlify 会按 `netlify.toml` 执行 `pnpm build`，发布 `client/dist`，并启动 Socket.IO 服务。部署完成后，把 Netlify 提供的 HTTPS 地址发给好友；创建房间后，游戏会生成带房间号的邀请链接。
+将 GitHub 仓库连接到 Netlify 后，Netlify 会按 `netlify.toml` 执行 `pnpm build`，发布 `client/dist`，并启动打包好的 Socket.IO 服务。部署完成后，把 Netlify 提供的 HTTPS 地址发给好友；创建房间后，游戏会生成带房间号的邀请链接。
 
 房间数据保存在单个服务器实例的内存里。实例重启或缩到零后，未结束的房间会清空；重新部署前结束当前对局。
 

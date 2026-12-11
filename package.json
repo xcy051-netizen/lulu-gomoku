@@ -9,21 +9,23 @@
     "dev": "concurrently -k -n SERVER,CLIENT -c yellow,cyan \"pnpm:dev:server\" \"pnpm:dev:client\"",
     "dev:client": "vite --host 0.0.0.0 --config client/vite.config.ts",
     "dev:server": "tsx watch server/src/index.ts",
-    "build": "pnpm run build:client && pnpm run build:server",
+    "build": "pnpm run build:client && pnpm run build:server && pnpm run build:netlify",
     "build:client": "vite build --config client/vite.config.ts",
+    "build:netlify": "esbuild server/src/index.ts --bundle --platform=node --format=esm --target=node24 --packages=bundle --outfile=netlify/server/app.bundle.mjs",
     "build:server": "tsc -p server/tsconfig.json",
     "start": "node server/dist/server/src/index.js",
     "test:integration": "node server/tests/integration.mjs",
     "typecheck": "tsc -p client/tsconfig.json --noEmit && tsc -p server/tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@netlify/server": "^0.1.6",
+    "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "lucide-react": "^0.468.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "socket.io": "^4.8.1",
-    "socket.io-client": "^4.8.1",
-    "dotenv": "^16.4.7"
+    "socket.io-client": "^4.8.1"
   },
   "devDependencies": {
     "@types/express": "^5.0.0",
@@ -33,6 +35,7 @@
     "@vitejs/plugin-react": "^6.0.0",
     "autoprefixer": "^10.4.20",
     "concurrently": "^9.1.0",
+    "esbuild": "0.28.2",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.16",
     "tsx": "^4.19.2",
