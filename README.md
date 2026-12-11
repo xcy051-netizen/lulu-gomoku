@@ -17,7 +17,7 @@
 
 ## 环境要求
 
-- Node.js 20.19+（Vite 8 要求；[官方环境要求](https://vite.dev/guide/)）
+- Node.js 24+（Netlify Server 当前运行要求；[官方环境要求](https://docs.netlify.com/build/server/configuration/)）
 - pnpm 11（项目已声明包管理器版本）
 
 ## 本地启动
@@ -72,7 +72,17 @@ https://你的游戏域名/?room=123456
 
 ## 公网部署
 
-此版本需要 Node.js Web 服务，因为房间和 WebSocket 状态保存在进程内存中。项目已带 Render Blueprint（`render.yaml`），可按以下流程创建公网服务：
+此版本需要长连接 Node.js Web 服务，因为房间和 WebSocket 状态保存在进程内存中。Netlify Server 支持 Node.js 服务和 WebSocket，项目已经加入对应入口及构建设置（`netlify/server/index.ts`、`netlify.toml`）。
+
+### Netlify
+
+将 GitHub 仓库连接到 Netlify 后，Netlify 会按 `netlify.toml` 执行 `pnpm build`，发布 `client/dist`，并启动 Socket.IO 服务。部署完成后，把 Netlify 提供的 HTTPS 地址发给好友；创建房间后，游戏会生成带房间号的邀请链接。
+
+房间数据保存在单个服务器实例的内存里。实例重启或缩到零后，未结束的房间会清空；重新部署前结束当前对局。
+
+### Render
+
+项目也带有 Render Blueprint（`render.yaml`），可按以下流程创建公网服务：
 
 1. 把整个项目上传到你自己的 GitHub 仓库（不需要上传 `node_modules` 或 `.pnpm-store`）。
 2. 在 Render 注册并连接 GitHub，在 Dashboard 选择 **New → Blueprint**，选择该仓库。

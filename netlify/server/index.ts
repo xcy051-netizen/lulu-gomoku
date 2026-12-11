@@ -1,3 +1,2 @@
-// Netlify builds the TypeScript server into server/dist before starting this
-// long-lived Node server. Socket.IO keeps its live room connections here.
-import "../../server/dist/server/src/index.js";
+// Start the existing HTTP + Socket.IO server as Netlify's long-lived server.
+import "../../server/src/index.ts";
