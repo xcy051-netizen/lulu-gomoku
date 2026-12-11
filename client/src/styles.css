@@ -141,7 +141,11 @@ h1 > span { display: block; font-size: 14px; color: #9e9080; font-weight: 550; l
 .board-point, .board-stone { position: absolute; width: 6.67%; height: 6.67%; transform: translate(-50%, -50%); border: 0; padding: 0; background: transparent; display: grid; place-items: center; }
 .board-point { z-index: 3; cursor: pointer; border-radius: 50%; }
 .board-point:disabled { cursor: default; }
+.board-point:active:not(:disabled) { transform: translate(-50%, -50%) scale(.84); }
 .board-point.point-live:hover:not(:disabled)::after { content: ""; width: 56%; height: 56%; border-radius: 50%; background: #eca947; opacity: .26; }
+.board-point.point-selected { z-index: 5; }
+.board-point.point-selected::after { content: ""; position: absolute; inset: 12%; border: 2px solid rgba(225, 151, 48, .86); border-radius: 50%; box-shadow: 0 0 0 3px rgba(255,255,255,.72), 0 2px 7px rgba(108,74,34,.2); animation: selected-pulse .75s ease-in-out infinite alternate; }
+.selected-preview { width: 66%; height: 66%; opacity: .72; transform: scale(.88); filter: drop-shadow(0 1px 3px rgba(75,57,32,.24)); }
 .board-stone { z-index: 4; pointer-events: none; }
 .stone-piece { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; position: relative; }
 .stone-black { background: radial-gradient(circle at 38% 30%, #64616a, #25232b 68%); border: 1.3px solid #29262d; box-shadow: 0 2px 4px rgba(55,45,37,.25), inset 0 1px rgba(255,255,255,.23); }
@@ -191,6 +195,7 @@ h1 > span { display: block; font-size: 14px; color: #9e9080; font-weight: 550; l
 .spin { animation: spin .9s linear infinite; }
 
 @keyframes stone-drop { from { transform: scale(.1); opacity: .4; } to { transform: scale(1); opacity: 1; } }
+@keyframes selected-pulse { from { transform: scale(.86); opacity: .7; } to { transform: scale(1); opacity: 1; } }
 @keyframes pulse { 0%,100% { opacity: .5; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.13); } }
 @keyframes sparkle-drift { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-5px) rotate(12deg); } }
 @keyframes mascot-hop { 0%,100% { transform: translateY(0); } 48% { transform: translateY(-6px); } }

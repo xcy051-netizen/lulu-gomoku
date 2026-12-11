@@ -47,6 +47,8 @@ function App() {
   const [ask, setAsk] = useState<AskDialog>(null);
   const [floatingEmoji, setFloatingEmoji] = useState<FloatingEmoji>(null);
   const [pendingRequest, setPendingRequest] = useState<"undo" | "rematch" | null>(null);
+  const [selectedMove, setSelectedMove] = useState<{ row: number; col: number } | null>(null);
+  const [placingMove, setPlacingMove] = useState(false);
   const [copied, setCopied] = useState(false);
   const [joining, setJoining] = useState(false);
   const activeRoomId = useRef<string | null>(null);
@@ -116,6 +118,8 @@ function App() {
     const onError = (data: { message?: string }) => {
       setJoining(false);
       setPendingRequest(null);
+      setSelectedMove(null);
+      setPlacingMove(false);
       showToast(data.message || "出了点小问题，请再试一次。");
     };
     const onUndoIncoming = (data: { id: string; from: string }) => setAsk({ kind: "undo", from: data.from, id: data.id });
@@ -171,6 +175,11 @@ function App() {
       window.clearTimeout(emojiTimer.current);
     };
   }, [showToast, socket]);
+
+  useEffect(() => {
+    setSelectedMove(null);
+    setPlacingMove(false);
+  }, [room?.moves.length, room?.turn, room?.status]);
 
   useEffect(() => {
     if (!connected || joinedQuery.current || room) return;
@@ -241,11 +250,19 @@ function App() {
     }
   };
 
-  const sendStone = (row: number, col: number) => {
+  const selectOrPlaceStone = (row: number, col: number) => {
     if (!room) return;
     if (room.status !== "playing") return;
-    if (room.turn !== room.myColor) return showToast("等对方落子后就轮到你啦。");
-    socket.emit("place_stone", { roomId: room.roomId, row, col });
+    if (room.turn !== room.myColor || placingMove) return;
+    if (selectedMove?.row === row && selectedMove.col === col) {
+      setPlacingMove(true);
+      setSelectedMove(null);
+      navigator.vibrate?.([12, 24, 18]);
+      socket.emit("place_stone", { roomId: room.roomId, row, col });
+      return;
+    }
+    setSelectedMove({ row, col });
+    navigator.vibrate?.(8);
   };
 
   const requestUndo = () => {
@@ -442,12 +459,15 @@ function App() {
                     return (
                       <button
                         key={r + "-" + c}
-                        className={"board-point " + (room.status === "playing" ? "point-live" : "")}
+                        className={"board-point " + (room.status === "playing" ? "point-live" : "") + (selectedMove?.row === r && selectedMove.col === c ? " point-selected" : "")}
                         style={{ left: ((22 + (556 / 14) * c) / 6) + "%", top: ((22 + (556 / 14) * r) / 6) + "%" }}
-                        onClick={() => sendStone(r, c)}
-                        aria-label={"第" + (r + 1) + "行第" + (c + 1) + "列"}
-                        disabled={room.status !== "playing"}
-                      />
+                        onClick={() => selectOrPlaceStone(r, c)}
+                        aria-label={"第" + (r + 1) + "行第" + (c + 1) + "列" + (selectedMove?.row === r && selectedMove.col === c ? "，已选，再点一次落子" : "")}
+                        aria-pressed={selectedMove?.row === r && selectedMove.col === c}
+                        disabled={room.status !== "playing" || room.turn !== room.myColor || placingMove}
+                      >
+                        {selectedMove?.row === r && selectedMove.col === c && <span className="selected-preview"><Character piece={room.myColor} /></span>}
+                      </button>
                     );
                   }
                   const isWinning = room.winningLine.some((point) => point.row === r && point.col === c);
